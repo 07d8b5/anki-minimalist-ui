@@ -1,8 +1,29 @@
 # Minimalist Main Screen
 
-An Anki add-on that removes the deck browser stats block from the main screen.
+An Anki add-on that simplifies the main deck browser screen.
 
-It replaces the deck list with a minimal name-and-total layout, hides the built-in "studied today" line, removes the top toolbar `Stats` button, disables Anki's `t` / `Shift+t` stats shortcuts, and leaves only `Create Deck` in the main screen button row. Normal study flow is unchanged.
+## Features
+
+- Removes the built-in "studied today" stats line below the deck list.
+- Removes the top toolbar `Stats` button near `Decks`, `Add`, and `Browse`.
+- Disables Anki's `t` and `Shift+t` stats shortcuts.
+- Removes the `Get Shared` and `Import File` buttons from the main screen bottom row.
+- Leaves `Create Deck` as the only bottom-row button.
+- Removes the `Deck / New / Learn / Due` header row.
+- Replaces the separate `New`, `Learn`, and `Due` columns with one right-aligned total count.
+- Preserves Anki's native deck row styling, current-deck highlight, gear/options button, drag behavior, and collapse/expand controls.
+
+Normal study flow is unchanged.
+
+## Build
+
+Run:
+
+```sh
+make build
+```
+
+The package is written to `dist/minimalist.ankiaddon`.
 
 ## Install locally
 
