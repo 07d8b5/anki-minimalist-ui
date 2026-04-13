@@ -1,14 +1,15 @@
 ADDON_NAME := minimalist
 BUILD_DIR := dist
 PACKAGE := $(BUILD_DIR)/$(ADDON_NAME).ankiaddon
-SOURCES := __init__.py manifest.json README.md
+PY_SOURCES := __init__.py deck_browser.py shortcuts.py top_toolbar.py
+SOURCES := $(PY_SOURCES) manifest.json README.md
 
 .PHONY: all build clean check
 
 all: build
 
 check:
-	python -m py_compile __init__.py
+	python -m py_compile $(PY_SOURCES)
 
 build: $(PACKAGE)
 
