@@ -2,7 +2,7 @@
 
 An Anki add-on that removes the deck browser stats block from the main screen.
 
-It hides the built-in "studied today" line that appears below the deck list. The deck list, due counts, and normal study flow are unchanged.
+It hides the built-in "studied today" line that appears below the deck list, and disables Anki's `t` / `Shift+t` stats shortcuts. The deck list, due counts, and normal study flow are unchanged.
 
 ## Install locally
 
