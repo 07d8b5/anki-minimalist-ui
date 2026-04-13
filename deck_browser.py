@@ -19,10 +19,14 @@ def setup_deck_browser() -> None:
     if _installed:
         return
 
+    # Anki does not expose hooks for the deck table header or per-row count
+    # columns, so those pieces are changed by replacing the renderer methods.
     DeckBrowser._renderStats = _empty_stats
     DeckBrowser._renderDeckTree = _render_minimal_deck_tree
     _hide_extra_deck_browser_buttons()
 
+    # Keep this hook as a second layer for newer/older Anki versions or other
+    # add-ons that populate the stats content after _renderStats() runs.
     gui_hooks.deck_browser_will_render_content.append(_clear_stats_content)
     _installed = True
 
@@ -42,6 +46,8 @@ def _clear_stats_content(deck_browser: DeckBrowser, content: Any) -> None:
 
 
 def _hide_extra_deck_browser_buttons() -> None:
+    # These are class-level button definitions used when the bottom bar is
+    # drawn. Keeping the original "create" entry preserves Anki's handler.
     DeckBrowser.drawLinks = [
         link
         for link in DeckBrowser.drawLinks
@@ -50,6 +56,7 @@ def _hide_extra_deck_browser_buttons() -> None:
 
 
 def _render_minimal_deck_tree(self: DeckBrowser, top: Any) -> str:
+    # The header row is intentionally omitted; only deck rows are rendered.
     buf = self._topLevelDragRow()
     current_deck_id = self._render_data.current_deck_id
 

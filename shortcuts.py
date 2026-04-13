@@ -17,12 +17,16 @@ def setup_shortcuts() -> None:
     if _installed:
         return
 
+    # Global shortcuts are created before add-ons are loaded, so wait until the
+    # main window is ready and disable the matching QShortcut objects in place.
     gui_hooks.main_window_did_init.append(_disable_stats_shortcuts)
     _installed = True
 
 
 def _shortcut_text(shortcut: QShortcut) -> str:
     try:
+        # PyQt6 exposes the enum under SequenceFormat; older bindings keep the
+        # value directly on QKeySequence.
         text = shortcut.key().toString(QKeySequence.SequenceFormat.PortableText)
     except AttributeError:
         text = shortcut.key().toString(QKeySequence.PortableText)
