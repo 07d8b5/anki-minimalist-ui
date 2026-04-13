@@ -8,10 +8,17 @@ from aqt.qt import QKeySequence, QShortcut
 
 
 _STATS_SHORTCUTS = {"t", "shift+t"}
+_installed = False
 
 
 def setup_shortcuts() -> None:
+    global _installed
+
+    if _installed:
+        return
+
     gui_hooks.main_window_did_init.append(_disable_stats_shortcuts)
+    _installed = True
 
 
 def _shortcut_text(shortcut: QShortcut) -> str:

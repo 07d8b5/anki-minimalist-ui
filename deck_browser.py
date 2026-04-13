@@ -10,14 +10,21 @@ from aqt.deckbrowser import DeckBrowser
 
 
 _VISIBLE_DECK_BROWSER_BUTTONS = {"create"}
+_installed = False
 
 
 def setup_deck_browser() -> None:
+    global _installed
+
+    if _installed:
+        return
+
     DeckBrowser._renderStats = _empty_stats
     DeckBrowser._renderDeckTree = _render_minimal_deck_tree
     _hide_extra_deck_browser_buttons()
 
     gui_hooks.deck_browser_will_render_content.append(_clear_stats_content)
+    _installed = True
 
 
 def _deck_due_total(node: Any) -> int:
@@ -63,8 +70,12 @@ def _render_minimal_deck_node(node: Any, current_deck_id: int) -> str:
     filtered_class = "filtered" if node.filtered else ""
     indent = "&nbsp;" * 6 * (node.level - 1)
     due_total = _deck_due_total(node)
-    due_class = "zero-count" if not due_total else ""
+    due_html = (
+        f'<span class="zero-count">{due_total}</span>' if not due_total else str(due_total)
+    )
 
+    # Keep Anki's native row markup so drag, collapse, current-row, and options
+    # styling continue to behave like the stock deck browser.
     row = (
         f"<tr class='{current_class}' id='{node.deck_id}' "
         f"onclick='if(event.shiftKey) return pycmd(\"select:{node.deck_id}\")'>"
@@ -72,7 +83,7 @@ def _render_minimal_deck_node(node: Any, current_deck_id: int) -> str:
         f"<a class=\"deck {filtered_class}\" href=# "
         f"onclick=\"return pycmd('open:{node.deck_id}')\">"
         f"{html.escape(node.name)}</a></td>"
-        f"<td align=end colspan=3><span class=\"{due_class}\">{due_total}</span></td>"
+        f"<td align=end colspan=3>{due_html}</td>"
         f"<td align=center class=opts><a onclick='return pycmd(\"opts:{node.deck_id}\");'>"
         f"<img src='/_anki/imgs/gears.svg' class=gears></a></td></tr>"
     )

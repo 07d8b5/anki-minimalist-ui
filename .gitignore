@@ -10,10 +10,32 @@ htmlcov/
 
 build/
 dist/
+tmp/
+temp/
+out/
+release/
 *.egg-info/
 *.ankiaddon
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+*.rar
+*.bak
+*.backup
+*.tmp
+*.swp
+*.swo
+*~
 
 .DS_Store
 Thumbs.db
+desktop.ini
+
+.idea/
+.vscode/
+.env
+.env.*
 
 .codex

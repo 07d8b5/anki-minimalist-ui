@@ -8,10 +8,17 @@ from aqt import gui_hooks
 
 
 _STATS_TOOLBAR_ID = 'id="stats"'
+_installed = False
 
 
 def setup_top_toolbar() -> None:
+    global _installed
+
+    if _installed:
+        return
+
     gui_hooks.top_toolbar_did_init_links.append(_hide_stats_button)
+    _installed = True
 
 
 def _hide_stats_button(links: list[str], toolbar: Any) -> None:
