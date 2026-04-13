@@ -11,6 +11,7 @@ from aqt.qt import QKeySequence, QShortcut
 
 
 _STATS_SHORTCUTS = {"t", "shift+t"}
+_STATS_TOOLBAR_ID = 'id="stats"'
 _VISIBLE_DECK_BROWSER_BUTTONS = {"create"}
 
 
@@ -50,8 +51,13 @@ def _hide_extra_deck_browser_buttons() -> None:
     ]
 
 
+def _hide_top_stats_button(links: list[str], toolbar: Any) -> None:
+    links[:] = [link for link in links if _STATS_TOOLBAR_ID not in link]
+
+
 DeckBrowser._renderStats = _empty_stats
 _hide_extra_deck_browser_buttons()
 
 gui_hooks.deck_browser_will_render_content.append(_clear_stats_content)
 gui_hooks.main_window_did_init.append(_disable_stats_shortcuts)
+gui_hooks.top_toolbar_did_init_links.append(_hide_top_stats_button)
