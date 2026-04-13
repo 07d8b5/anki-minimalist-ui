@@ -61,53 +61,46 @@ def _hide_top_stats_button(links: list[str], toolbar: Any) -> None:
 
 
 def _render_minimal_deck_tree(self: DeckBrowser, top: Any) -> str:
-    rows = "".join(_render_minimal_deck_node(child) for child in top.children)
-    return f"""
-<style>
-.minimalist-deck-list {{
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    margin: 1.5em auto 0;
-    max-width: 48rem;
-}}
-.minimalist-deck-row {{
-    align-items: center;
-    display: flex;
-    gap: 1rem;
-    justify-content: space-between;
-    min-height: 2rem;
-}}
-.minimalist-deck-name {{
-    flex: 1 1 auto;
-    overflow: hidden;
-    text-align: left;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}}
-.minimalist-due-count {{
-    flex: 0 0 auto;
-    min-width: 3ch;
-    text-align: right;
-}}
-</style>
-<div class="minimalist-deck-list">
-{rows}
-</div>
-"""
+    buf = self._topLevelDragRow()
+    current_deck_id = self._render_data.current_deck_id
+
+    for child in top.children:
+        buf += _render_minimal_deck_node(child, current_deck_id)
+
+    return buf
 
 
-def _render_minimal_deck_node(node: Any) -> str:
-    indent = max(node.level - 1, 0) * 1.25
+def _render_minimal_deck_node(node: Any, current_deck_id: int) -> str:
+    prefix = "+" if node.collapsed else "-"
+    collapse = (
+        f"<a class=collapse href=# onclick='return pycmd(\"collapse:{node.deck_id}\")'>{prefix}</a>"
+        if node.children
+        else "<span class=collapse></span>"
+    )
+    current_class = "deck current" if node.deck_id == current_deck_id else "deck"
+    filtered_class = "filtered" if node.filtered else ""
+    indent = "&nbsp;" * 6 * (node.level - 1)
     due_total = _deck_due_total(node)
-    row = f"""
-<div class="minimalist-deck-row">
-    <a class="minimalist-deck-name" style="padding-left: {indent:.2f}rem;" href="#" onclick="return pycmd('open:{node.deck_id}')">{html.escape(node.name)}</a>
-    <span class="minimalist-due-count">{due_total}</span>
-</div>
-"""
+    due_class = "zero-count" if not due_total else "review-count"
 
-    children = "".join(_render_minimal_deck_node(child) for child in node.children)
+    row = (
+        f"<tr class='{current_class}' id='{node.deck_id}' "
+        f"onclick='if(event.shiftKey) return pycmd(\"select:{node.deck_id}\")'>"
+        f"<td class=decktd colspan=5>{indent}{collapse}"
+        f"<a class=\"deck {filtered_class}\" href=# "
+        f"onclick=\"return pycmd('open:{node.deck_id}')\">"
+        f"{html.escape(node.name)}</a></td>"
+        f"<td align=end colspan=3><span class=\"{due_class}\">{due_total}</span></td>"
+        f"<td align=center class=opts><a onclick='return pycmd(\"opts:{node.deck_id}\");'>"
+        f"<img src='/_anki/imgs/gears.svg' class=gears></a></td></tr>"
+    )
+
+    if node.collapsed:
+        return row
+
+    children = "".join(
+        _render_minimal_deck_node(child, current_deck_id) for child in node.children
+    )
     return row + children
 
 
