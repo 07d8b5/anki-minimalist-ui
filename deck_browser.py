@@ -63,7 +63,7 @@ def _render_minimal_deck_node(node: Any, current_deck_id: int) -> str:
     filtered_class = "filtered" if node.filtered else ""
     indent = "&nbsp;" * 6 * (node.level - 1)
     due_total = _deck_due_total(node)
-    due_class = "zero-count" if not due_total else "review-count"
+    due_class = "zero-count" if not due_total else ""
 
     row = (
         f"<tr class='{current_class}' id='{node.deck_id}' "
